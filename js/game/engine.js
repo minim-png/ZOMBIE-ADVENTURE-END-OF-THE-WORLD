@@ -145,10 +145,11 @@ export class Game {
     const f = this.player.st.floor;
 
     drawFloors(ctx, this.world, f, view);
-    drawProps(ctx, this.world, f, view);
+    drawProps(ctx, this.world, f, view, [
+      { y: this.player.st.y, draw: () => drawPlayer(ctx, this.player) }
+    ]);
 
     drawWalls(ctx, this.world, f, view, this.player.st);
-    drawPlayer(ctx, this.player);
     drawEffects(ctx, this.effects, f);
 
     const fade = transitionAlpha(this.player);

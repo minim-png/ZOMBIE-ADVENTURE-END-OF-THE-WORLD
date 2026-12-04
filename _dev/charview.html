@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: #14161a; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="520" height="560"></canvas>
+<script type="module">
+import { createHumanoidState, updateHumanoidAnim, drawHumanoid } from '/js/game/render/character.js';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+const POSES = [
+  { name: 'aim_E',  aim: [1, 0],   move: [0, 0], weapon: 'pistol' },
+  { name: 'aim_W',  aim: [-1, 0],  move: [0, 0], weapon: 'pistol' },
+  { name: 'aim_N',  aim: [0, -1],  move: [0, 0], weapon: 'pistol' },
+  { name: 'aim_S',  aim: [0, 1],   move: [0, 0], weapon: 'pistol' },
+  { name: 'aim_NE', aim: [0.7, -0.7], move: [0, 0], weapon: 'pistol' },
+  { name: 'aim_SW', aim: [-0.7, 0.7], move: [0, 0], weapon: 'pistol' },
+  { name: 'walk_E_aim_E',  aim: [1, 0], move: [1, 0], weapon: 'pistol', moving: true },
+  { name: 'walk_N_aim_E',  aim: [1, 0], move: [0, -1], weapon: 'pistol', moving: true },
+  { name: 'machete_idle',  aim: [1, 0], move: [0, 0], weapon: 'machete' },
+  { name: 'machete_swing', aim: [1, 0], move: [0, 0], weapon: 'machete', swing: 0.4 },
+  { name: 'machete_aim_N', aim: [0, -1], move: [0, 0], weapon: 'machete' },
+  { name: 'pistol_back_machete', aim: [0.7, 0.7], move: [0, 0], weapon: 'pistol' },
+  { name: 'walk_S_aim_N', aim: [0, -1], move: [0, 1], weapon: 'pistol', moving: true }
+];
+
+let poseIdx = 0;
+let swingT = 0;
+const st = createHumanoidState(null);
+
+function setup(i) {
+  const P = POSES[i];
+  st.weapon = P.weapon;
+  st.x = 260; st.y = 380;
+  st.aimDir = Math.atan2(P.aim[1], P.aim[0]);
+  st.bodyDir = st.aimDir;
+  st.headDir = st.aimDir;
+  st.walkPhase = P.moving ? 2.2 : 0;
+  st.moving = !!P.moving;
+  st.run = false;
+  st.time = 1.2;
+  st.attackPose = 1;
+  st.recoil = 0; st.flash = 0;
+  if (P.swing) { st.swing = { t: P.swing, dur: 0.32 }; } else { st.swing = null; }
+  st._moveX = P.move[0]; st._moveY = P.move[1];
+  st._aimX = P.aim[0]; st._aimY = P.aim[1];
+  st._speed = P.moving ? 1 : 0;
+}
+
+setup(0);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const P = POSES[poseIdx];
+  if (P.swing) { st.swing = { t: (st.swing ? st.swing.t + dt / 0.32 : P.swing) % 1, dur: 0.32 }; }
+  updateHumanoidAnim(st, dt, st._moveX, st._moveY, st._aimX, st._aimY, st._speed);
+  if (P.swing === undefined) st.swing = null;
+  ctx.fillStyle = '#3a4a33';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  for (let gx = 0; gx < cv.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cv.height); ctx.stroke(); }
+  for (let gy = 0; gy < cv.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cv.width, gy); ctx.stroke(); }
+  ctx.save();
+  ctx.translate(260, 380);
+  ctx.scale(7, 7);
+  ctx.translate(-st.x, -st.y);
+  drawHumanoid(ctx, st);
+  ctx.restore();
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px monospace';
+  ctx.fillText((poseIdx + 1) + '/13 ' + P.name, 12, 24);
+  window.__POSE__ = P.name;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__next = () => { poseIdx = (poseIdx + 1) % POSES.length; setup(poseIdx); };
+window.__set = (i) => { poseIdx = i % POSES.length; setup(poseIdx); };
+</script>
+</body>
+</html>

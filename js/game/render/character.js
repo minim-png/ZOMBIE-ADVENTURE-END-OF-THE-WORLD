@@ -56,6 +56,7 @@ export function createHumanoidState(palette) {
     moving: false,
     run: false,
     time: 0,
+    speedRatio: 0,
     weapon: null,
     attackPose: 0.5,
     swing: null,
@@ -71,6 +72,7 @@ export function createHumanoidState(palette) {
 
 export function updateHumanoidAnim(s, dt, moveX, moveY, aimX, aimY, speedRatio) {
   s.time += dt;
+  s.speedRatio = Math.max(0, Math.min(1, speedRatio || 0));
   const moving = Math.hypot(moveX, moveY) > 0.08;
   if (aimX !== 0 || aimY !== 0) {
     s.aimDir = Math.atan2(aimY, aimX);
@@ -82,7 +84,7 @@ export function updateHumanoidAnim(s, dt, moveX, moveY, aimX, aimY, speedRatio) 
     const cone = 1.15;
     const da = angDiff(moveDir, s.aimDir);
     target = Math.abs(da) > cone ? s.aimDir - Math.sign(da) * cone : moveDir;
-    s.walkPhase += dt * (s.run ? 11 : 8) * Math.max(0.4, speedRatio);
+    s.walkPhase += dt * (s.run ? 11 : 8) * Math.max(0.4, s.speedRatio);
   } else {
     const cone = 1.05;
     const da = angDiff(s.bodyDir, s.aimDir);
@@ -140,18 +142,18 @@ export function drawHumanoid(ctx, s) {
   const hipL = { x: -rx * 2.4, y: -ry * 2.4 };
   const hipR = { x: rx * 2.4, y: ry * 2.4 };
 
-  const stride = s.moving ? (s.run ? 6.5 : 4.8) : 0;
+  const stride = s.moving ? (s.run ? 6.2 : 4.6) * Math.max(0.55, s.speedRatio) : 0;
   const ph = s.walkPhase;
   let footL, footR, liftL = 0, liftR = 0;
   if (s.moving) {
-    footL = { x: hipL.x + fx * Math.sin(ph) * stride - rx * 1.2, y: hipL.y + fy * Math.sin(ph) * stride - ry * 1.2 };
-    footR = { x: hipR.x + fx * Math.sin(ph + Math.PI) * stride + rx * 1.2, y: hipR.y + fy * Math.sin(ph + Math.PI) * stride + ry * 1.2 };
+    footL = { x: hipL.x + fx * Math.sin(ph) * stride - rx * 0.7, y: hipL.y + fy * Math.sin(ph) * stride - ry * 0.7 };
+    footR = { x: hipR.x + fx * Math.sin(ph + Math.PI) * stride + rx * 0.7, y: hipR.y + fy * Math.sin(ph + Math.PI) * stride + ry * 0.7 };
     liftL = Math.max(0, Math.sin(ph + Math.PI / 2)) * 2.2 * speed;
     liftR = Math.max(0, Math.sin(ph + Math.PI / 2 + Math.PI)) * 2.2 * speed;
   } else {
-    const sway = Math.sin(s.time * 2.1) * 0.2;
-    footL = { x: hipL.x + fx * (1.3 + sway), y: hipL.y + fy * (1.3 + sway) };
-    footR = { x: hipR.x - fx * 1.1, y: hipR.y - fy * 1.1 };
+    const sway = Math.sin(s.time * 2.1) * 0.15;
+    footL = { x: hipL.x + fx * (1.2 + sway), y: hipL.y + fy * (1.2 + sway) };
+    footR = { x: hipR.x - fx * 1.0, y: hipR.y - fy * 1.0 };
   }
 
   function drawLeg(hip, foot, lift) {
@@ -178,7 +180,7 @@ export function drawHumanoid(ctx, s) {
   let handLead = null, handOff = null, leadIsRight = false;
 
   if (s.weapon === 'pistol') {
-    const ext = lerp(6, 9, pose);
+    const ext = lerp(6, 8.5, pose);
     const hgt = lerp(15.5, 18, pose);
     leadIsRight = (rx * arx + ry * ary) >= 0;
     const kick = s.recoil * 1.8;
@@ -216,12 +218,46 @@ export function drawHumanoid(ctx, s) {
 
   function drawArm(sh, hand) {
     const t = handScr(hand);
-    const elbow = solveIK(sh.x, sh.y, t.x, t.y, 6.6, 6.6, 0.25);
+    let dx = t.x - sh.x, dy = t.y - sh.y;
+    const d = Math.hypot(dx, dy);
+    const maxD = 10.4;
+    if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
+    const elbow = solveIK(sh.x, sh.y, sh.x + dx, sh.y + dy, 6.6, 6.6, 0.2);
     limb(ctx, [[sh.x, sh.y], [elbow.ex, elbow.ey], [elbow.hx, elbow.hy]], [3.5, 3], [p.jacket, p.jacket]);
     ctx.fillStyle = p.skin;
     ctx.beginPath();
     ctx.arc(elbow.hx, elbow.hy, 1.8, 0, TAU);
     ctx.fill();
+  }
+
+  function drawBackSheath() {
+    const topX = shGX + rx * 4.4, topY = shY + 2.2;
+    const botX = shGX - rx * 3.6, botY = hipY + 2.8;
+    const a = Math.atan2(botY - topY, botX - topX);
+    const L = Math.hypot(botX - topX, botY - topY);
+    ctx.save();
+    ctx.translate(topX, topY);
+    ctx.rotate(a);
+    ctx.fillStyle = '#3a4148';
+    ctx.beginPath();
+    ctx.moveTo(-2, -2.2);
+    ctx.lineTo(L, -1.6);
+    ctx.lineTo(L + 1.2, 0);
+    ctx.lineTo(L, 1.6);
+    ctx.lineTo(-2, 2.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#262b31';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.fillStyle = '#565d66';
+    ctx.fillRect(-1.4, -3, 1.8, 6);
+    ctx.fillStyle = '#4a3320';
+    ctx.fillRect(-5.2, -1.3, 3.4, 2.6);
+    ctx.fillStyle = '#2c2016';
+    ctx.fillRect(-4.4, -1.3, 0.8, 2.6);
+    ctx.fillRect(-2.9, -1.3, 0.8, 2.6);
+    ctx.restore();
   }
 
   function drawTorsoAndHead() {
@@ -240,22 +276,7 @@ export function drawHumanoid(ctx, s) {
     ctx.fill();
     ctx.restore();
 
-    if (s.weapon === 'pistol') {
-      ctx.strokeStyle = '#35302a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(shGX + rx * 2.6, shY + 1);
-      ctx.lineTo(-rx * 2.2, hipY + 1.5);
-      ctx.stroke();
-    }
-    if (s.weapon === 'machete') {
-      ctx.strokeStyle = '#7a5a3a';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(fx * 1.2, hipY + 1);
-      ctx.lineTo(-fx * 1.2, hipY + 2);
-      ctx.stroke();
-    }
+    if (s.weapon === 'pistol') drawBackSheath();
 
     ctx.strokeStyle = '#33291f';
     ctx.lineWidth = 2.4;
@@ -265,6 +286,22 @@ export function drawHumanoid(ctx, s) {
     ctx.stroke();
     ctx.fillStyle = '#c9b458';
     ctx.fillRect(-1, hipY - 0.2, 2, 2);
+
+    if (s.weapon === 'machete') {
+      ctx.save();
+      ctx.translate(hipR.x, hipY + 1.2);
+      ctx.fillStyle = '#2e2620';
+      ctx.beginPath();
+      ctx.moveTo(-2, 0);
+      ctx.lineTo(2, 0);
+      ctx.lineTo(1.4, 5.2);
+      ctx.lineTo(-1.4, 5.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#3a3e45';
+      ctx.fillRect(-1.1, -2.6, 2.2, 2.8);
+      ctx.restore();
+    }
 
     const faceVisible = Math.sin(s.headDir) > -0.05;
     const hdx = Math.cos(s.headDir), hdy = Math.sin(s.headDir);
@@ -299,15 +336,29 @@ export function drawHumanoid(ctx, s) {
 
   if (s.weapon === 'pistol') {
     const t = handScr(handLead);
+    const sh = shLead;
+    const toSh = Math.atan2(sh.y - t.y, sh.x - t.x) - s.aimDir;
+    let gripA = ((toSh % TAU) + TAU) % TAU;
+    const deg = gripA * 180 / Math.PI;
+    if (deg < 100 || deg > 195) gripA = 115 * Math.PI / 180;
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.rotate(s.aimDir - (s.recoil > 0.4 ? 0.1 : 0));
+    ctx.strokeStyle = '#23262b';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(0.6, 0);
+    ctx.lineTo(0.6 + Math.cos(gripA) * 4.6, Math.sin(gripA) * 4.6);
+    ctx.stroke();
     ctx.fillStyle = '#2a2d33';
-    ctx.fillRect(-1.5, -1.4, 7, 2.8);
+    ctx.fillRect(-1.6, -1.5, 8.6, 2.9);
     ctx.fillStyle = '#454a52';
-    ctx.fillRect(-1.5, -1.4, 7, 1.1);
-    ctx.fillStyle = '#23262b';
-    ctx.fillRect(-1.8, 0.8, 2.6, 3.2);
+    ctx.fillRect(-1.6, -1.5, 8.6, 1.1);
+    ctx.fillStyle = p.skin;
+    ctx.beginPath();
+    ctx.arc(0.6, 0.4, 1.9, 0, TAU);
+    ctx.fill();
     if (s.flash > 0) {
       ctx.fillStyle = `rgba(255,220,120,${s.flash})`;
       ctx.beginPath();
@@ -349,30 +400,6 @@ export function drawHumanoid(ctx, s) {
     ctx.moveTo(2, -0.7);
     ctx.lineTo(15.8, -0.4);
     ctx.stroke();
-    ctx.restore();
-  }
-
-  if (s.weapon === 'machete') {
-    ctx.save();
-    ctx.translate(hipL.x - fx * 0.5, hipY + 3.2);
-    ctx.rotate(Math.atan2(fy, fx));
-    ctx.fillStyle = '#2e2620';
-    ctx.fillRect(-2, -1.4, 5, 2.8);
-    ctx.fillStyle = '#3a3e45';
-    ctx.fillRect(1.2, -1, 2.4, 2);
-    ctx.restore();
-  } else if (s.weapon === 'pistol') {
-    ctx.save();
-    ctx.translate(shGX - rx * 3.2, shY + 2.5);
-    ctx.rotate(Math.atan2(ry, rx) + 0.6);
-    ctx.strokeStyle = '#35302a';
-    ctx.lineWidth = 3.4;
-    ctx.beginPath();
-    ctx.moveTo(-5, 0);
-    ctx.lineTo(5, 0);
-    ctx.stroke();
-    ctx.fillStyle = '#4a3320';
-    ctx.fillRect(4.2, -1.4, 2.6, 2.8);
     ctx.restore();
   }
 

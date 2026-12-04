@@ -1,3 +1,5 @@
+const TAU = Math.PI * 2;
+
 export const T = 32;
 
 export const FLOOR = { GRASS: 0, WOOD: 1, TILE: 2, PORCH: 3, PATH: 4, LANDING: 5, STEP: 6, VOID: 7 };
@@ -415,11 +417,19 @@ const PROP_DRAW = {
   }
 };
 
-export function drawProps(ctx, world, f, view) {
-  const list = world.props
-    .filter((p) => p.floor === f && p.x + p.w > view.x && p.x < view.x + view.w && p.y + p.h > view.y - 20 && p.y < view.y + view.h + 20)
-    .sort((a, b) => (a.y + a.h) - (b.y + b.h));
-  for (const p of list) {
+export function drawProps(ctx, world, f, view, extras) {
+  const list = [];
+  for (const p of world.props) {
+    if (p.floor !== f) continue;
+    if (p.x + p.w <= view.x || p.x >= view.x + view.w) continue;
+    if (p.y + p.h <= view.y - 20 || p.y >= view.y + view.h + 20) continue;
+    list.push({ y: p.y + p.h, prop: p });
+  }
+  if (extras) for (const e of extras) list.push(e);
+  list.sort((a, b) => a.y - b.y);
+  for (const it of list) {
+    if (it.draw) { it.draw(); continue; }
+    const p = it.prop;
     if (p.h3 === 0 || p.flat) {
       if (p.kind !== 'tree') {
         ctx.fillStyle = 'rgba(0,0,0,0.15)';
