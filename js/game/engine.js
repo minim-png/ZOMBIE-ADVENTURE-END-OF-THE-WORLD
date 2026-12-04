@@ -1,5 +1,5 @@
-import { T, drawFloors, drawProps, drawWalls, nearbyDoor, pointBlocked } from './world.js';
-import { buildHouse } from './scenarios/house.js';
+import { T, drawFloors, drawProps, drawWalls, drawRoof, nearbyDoor, pointBlocked } from './world.js';
+import { buildHouse, HOUSE } from './scenarios/house.js';
 import { createPlayer, updatePlayer, drawPlayer, swapWeapon, transitionAlpha, playerWeapon } from './player.js';
 import { createEffects, updateEffects, drawEffects } from './effects.js';
 import { createInput } from './input.js';
@@ -150,6 +150,12 @@ export class Game {
     ]);
 
     drawWalls(ctx, this.world, f, view, this.player.st);
+    if (f === 0) {
+      const st = this.player.st;
+      const inside = st.x > HOUSE.x0 * T && st.x < (HOUSE.x1 + 1) * T &&
+        st.y > HOUSE.y0 * T && st.y < (HOUSE.y1 + 1) * T;
+      if (!inside) drawRoof(ctx, HOUSE, view);
+    }
     drawEffects(ctx, this.effects, f);
 
     const fade = transitionAlpha(this.player);

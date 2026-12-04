@@ -3,7 +3,7 @@ import { T, FLOOR, WALL, createWorld, setFloor, setWall, addProp, addDoor, addSt
 const W = 40;
 const H = 30;
 
-const HOUSE = { x0: 6, y0: 4, x1: 33, y1: 20 };
+export const HOUSE = { x0: 6, y0: 4, x1: 33, y1: 20 };
 
 function fillRect(world, f, tx, ty, tw, th, floorV, wallV) {
   for (let y = ty; y < ty + th; y++) {
@@ -139,6 +139,12 @@ export function buildHouse() {
   P(world, 0, 'tree', 12, 25.5, 1.5, 1.5, '#2d4a26', { h3: 0, color: '#2d4a26' });
   P(world, 0, 'tree', 27, 25.5, 1.6, 1.6, '#2d4a26', { h3: 0, color: '#2d4a26' });
   P(world, 0, 'mailbox', 21.4, 22.6, 0.5, 0.5, '#4f6d8a', { h3: 10 });
+
+  P(world, 0, 'car', 8.5, 24.4, 4.4, 2, '#7a4438', { h3: 12, face: '#5e352c' });
+  P(world, 0, 'trash', 17.6, 22.7, 0.7, 0.7, '#3a4148', { h3: 9 });
+  P(world, 0, 'trash', 24.2, 22.7, 0.7, 0.7, '#3a4148', { h3: 9 });
+  P(world, 0, 'plant', 5.4, 21.8, 0.8, 0.8, '#8a3a2e', { h3: 10 });
+  P(world, 0, 'plant', 33.6, 21.8, 0.8, 0.8, '#8a3a2e', { h3: 10 });
 
   for (let tx = 7; tx <= 33; tx++) {
     if (tx >= 19 && tx <= 21) continue;

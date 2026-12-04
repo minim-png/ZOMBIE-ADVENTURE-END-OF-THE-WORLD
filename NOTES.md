@@ -21,6 +21,10 @@ Registro interno de bugs pendentes, decisões e ideias. Manter atualizado a cada
   porta da frente (19-20,20). Prints do usuário: 061710 (porta flutuando).
 
 ## Feito (histórico curto)
+- v0.7.0: TELHADO dinâmico (aparece quando o player está fora no térreo, some ao
+  entrar — estilo Zomboid), paredes 26px de altura com fade ajustado, carcaça de
+  carro enferrujada + lixeiras + arbustos no quintal, drawBox com mais volume.
+- v0.6.0: evolução visual de texturas (siding, pisos, móveis detalhados, árvores em camadas).
 - v0.5.0: crash TAU (world.js), grip da pistola dinâmico, bainha/coldre conectados,
   z-order (player ordenado com móveis, antes das paredes), pasta prints/.
 - v0.5.1: 2º andar com gramado em céu aberto (VOID→grama, colisão mantida),

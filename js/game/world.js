@@ -498,6 +498,35 @@ const PROP_DRAW = {
     c.fillStyle = 'rgba(0,0,0,0.25)';
     for (let i = 2; i < w - 2; i += 8) c.fillRect(x + i, y - h3 + 1, 2, h3 - 2);
   },
+  car: (c, x, y, w, h, h3, color) => {
+    const base = color || '#7a4438';
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    c.fillRect(x + 4, y + 4, w, h);
+    c.fillStyle = base;
+    c.fillRect(x, y - h3, w, h);
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x, y - h3, w, 3);
+    c.fillStyle = '#26221e';
+    c.fillRect(x + w * 0.28, y - h3 + 4, w * 0.44, h - 10);
+    c.fillStyle = 'rgba(140,170,190,0.30)';
+    c.fillRect(x + w * 0.30, y - h3 + 6, w * 0.40, (h - 10) / 2);
+    c.fillStyle = '#1a1714';
+    c.fillRect(x - 2, y + h * 0.15, 6, h * 0.7);
+    c.fillRect(x + w - 4, y + h * 0.15, 6, h * 0.7);
+    c.fillStyle = 'rgba(60,34,26,0.55)';
+    c.fillRect(x + w * 0.05, y - h3 + h * 0.55, w * 0.2, 3);
+    c.fillRect(x + w * 0.7, y - h3 + h * 0.3, w * 0.22, 4);
+  },
+  trash: (c, x, y, w, h, h3) => {
+    c.fillStyle = 'rgba(0,0,0,0.25)';
+    c.fillRect(x + 2, y + 2, w, h);
+    c.fillStyle = '#3a4148';
+    c.fillRect(x, y - h3, w, h);
+    c.fillStyle = '#2b3138';
+    c.fillRect(x, y - h3, w, 3);
+    c.fillStyle = 'rgba(255,255,255,0.08)';
+    c.fillRect(x + 2, y - h3 + 4, 2, h - 8);
+  },
   mailbox: (c, x, y, w, h, h3) => {
     c.fillStyle = '#5a4632';
     c.fillRect(x + w / 2 - 1, y - h3, 2, h3);
@@ -627,14 +656,14 @@ export function drawWalls(ctx, world, f, view, player) {
       const dRef = code === WALL.DOOR ? doorAt(world, f, tx, ty) : null;
       if (player) {
         const py = player.y, px2 = player.x;
-        const overlapY = py > ty * T - 18 && py < ty * T + T;
+        const overlapY = py > ty * T - 26 && py < ty * T + T;
         const overlapX = px2 > tx * T - 18 && px2 < tx * T + T + 18;
         if (overlapY && overlapX) alpha = 0.35;
       }
       ctx.save();
       ctx.globalAlpha = alpha;
       const x = tx * T, y = ty * T;
-      const H = 20;
+      const H = 26;
       if (code === WALL.WALL) {
         drawWallTile(ctx, x, y, T, T, H, f, tx, ty);
       } else if (code === WALL.WINDOW) {
@@ -699,6 +728,58 @@ export function drawWalls(ctx, world, f, view, player) {
       ctx.restore();
     }
   }
+}
+
+export function drawRoof(ctx, house, view) {
+  const ox = 6, oy = 6;
+  const x = house.x0 * T - ox;
+  const y = house.y0 * T - oy;
+  const w = (house.x1 - house.x0 + 1) * T + ox * 2;
+  const h = (house.y1 - house.y0 + 1) * T + oy * 2;
+
+  const gs = ctx.createLinearGradient(0, y + h, 0, y + h + 20);
+  gs.addColorStop(0, 'rgba(0,0,0,0.32)');
+  gs.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gs;
+  ctx.fillRect(x, y + h, w, 20);
+  const ge = ctx.createLinearGradient(x + w, 0, x + w + 16, 0);
+  ge.addColorStop(0, 'rgba(0,0,0,0.26)');
+  ge.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = ge;
+  ctx.fillRect(x + w, y, 16, h);
+
+  const ridge = y + h / 2;
+  ctx.fillStyle = '#5d4a40';
+  ctx.fillRect(x, y, w, h / 2);
+  ctx.fillStyle = '#463630';
+  ctx.fillRect(x, ridge, w, h / 2);
+
+  for (let yy = y + 5; yy < y + h; yy += 7) {
+    ctx.fillStyle = yy < ridge ? 'rgba(0,0,0,0.10)' : 'rgba(0,0,0,0.17)';
+    ctx.fillRect(x, yy, w, 2);
+    const off = (Math.floor((yy - y) / 7) % 2) * 8;
+    ctx.fillStyle = 'rgba(0,0,0,0.09)';
+    for (let xx = x + 4 + off; xx < x + w - 2; xx += 16) ctx.fillRect(xx, yy - 5, 1, 5);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(x, ridge - 2, w, 2);
+
+  ctx.fillStyle = '#33261f';
+  ctx.fillRect(x, y, w, 3);
+  ctx.fillRect(x, y + h - 3, w, 3);
+  ctx.fillRect(x, y, 3, h);
+  ctx.fillRect(x + w - 3, y, 3, h);
+
+  const chx = x + w * 0.7, chy = y + h * 0.26;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(chx + 3, chy + 3, 15, 13);
+  ctx.fillStyle = '#6a4a3a';
+  ctx.fillRect(chx, chy, 15, 13);
+  ctx.fillStyle = '#7d5a48';
+  ctx.fillRect(chx, chy, 15, 3);
+  ctx.fillStyle = '#2b211c';
+  ctx.fillRect(chx + 3, chy + 4, 9, 3);
 }
 
 function drawWallTile(ctx, x, y, w, h, H, f, tx, ty) {
