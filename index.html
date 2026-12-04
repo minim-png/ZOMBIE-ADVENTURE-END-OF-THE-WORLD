@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141210">
+<title>Zombie Adventure: End of the World</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="menu-root" class="screen">
+    <div class="menu-bg-vignette"></div>
+
+    <div id="menu-title-screen" class="menu-layer">
+      <div class="title-block">
+        <div class="title-top" data-i18n="gameTitleTop">ZOMBIE ADVENTURE</div>
+        <div class="title-bottom" data-i18n="gameTitleBottom">END OF THE WORLD</div>
+        <div class="title-tagline" data-i18n="tagline">Sobreviva. A cidade caiu.</div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn-menu btn-primary" data-i18n="menuPlay">JOGAR</button>
+        <button id="btn-lang" class="btn-menu btn-ghost">PT-BR</button>
+      </div>
+      <div class="menu-footer" data-i18n="menuFooter">Um jogo de sobrevivência em apocalipse zumbi</div>
+    </div>
+
+    <div id="menu-map-screen" class="menu-layer hidden">
+      <div class="map-header">
+        <button id="btn-back-title" class="btn-small" data-i18n="back">Voltar</button>
+        <div class="map-header-title" data-i18n="cityName">RIDGEWOOD FALLS</div>
+        <button id="btn-lang-map" class="btn-small">PT-BR</button>
+      </div>
+      <div class="map-subtitle" data-i18n="mapSubtitle">Escolha uma região no mapa — a dificuldade define o cenário e os desafios</div>
+      <div class="map-layout">
+        <div class="map-frame">
+          <canvas id="city-map-canvas"></canvas>
+        </div>
+        <div id="region-panel" class="region-panel hidden">
+          <div class="region-difficulty" id="region-difficulty"></div>
+          <div class="region-name" id="region-name"></div>
+          <div class="region-desc" id="region-desc"></div>
+          <div class="region-scenario">
+            <div class="region-scenario-label" data-i18n="scenarioLabel">CENÁRIO</div>
+            <div class="region-scenario-value" id="region-scenario"></div>
+          </div>
+          <button id="btn-start" class="btn-menu btn-primary" data-i18n="startRun">INICIAR PARTIDA</button>
+        </div>
+        <div id="region-empty" class="region-panel region-empty">
+          <div class="region-empty-icon">⌖</div>
+          <div class="region-empty-text" data-i18n="selectRegion">Toque em uma região do mapa</div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-easy"></span><span data-i18n="diffEasy">Fácil</span></div>
+            <div class="legend-item"><span class="dot dot-medium"></span><span data-i18n="diffMedium">Médio</span></div>
+            <div class="legend-item"><span class="dot dot-hard"></span><span data-i18n="diffHard">Difícil</span></div>
+            <div class="legend-item"><span class="dot dot-hell"></span><span data-i18n="diffHell">Infernal</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud-root" class="screen hidden">
+    <div id="hud-top-left">
+      <div class="hud-health"><div id="hud-health-fill"></div></div>
+      <div id="hud-floor" class="hud-chip"></div>
+    </div>
+    <div id="hud-top-right">
+      <button id="btn-pause" class="btn-small">II</button>
+    </div>
+    <div id="hud-weapon">
+      <div id="hud-weapon-name" class="hud-weapon-name"></div>
+      <div id="hud-ammo" class="hud-ammo"></div>
+      <button id="btn-swap" class="hud-btn" data-i18n="swapWeapon">TROCAR</button>
+    </div>
+    <div id="hud-actions">
+      <button id="btn-interact" class="hud-btn hud-btn-action hidden" data-i18n="interact">ABRIR</button>
+      <button id="btn-attack" class="hud-btn hud-btn-attack" data-i18n="attack">ATACAR</button>
+    </div>
+    <div id="hud-sticks">
+      <canvas id="stick-left"></canvas>
+      <canvas id="stick-right"></canvas>
+    </div>
+    <div id="pause-overlay" class="pause-overlay hidden">
+      <div class="pause-box">
+        <div class="pause-title" data-i18n="paused">PAUSADO</div>
+        <button id="btn-resume" class="btn-menu btn-primary" data-i18n="resume">CONTINUAR</button>
+        <button id="btn-quit" class="btn-menu btn-ghost" data-i18n="quitToMap">SAIR PARA O MAPA</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
