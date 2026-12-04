@@ -21,6 +21,13 @@ Registro interno de bugs pendentes, decisões e ideias. Manter atualizado a cada
   porta da frente (19-20,20). Prints do usuário: 061710 (porta flutuando).
 
 ## Feito (histórico curto)
+- v0.8.0: REDO DA ARTE EM PIXEL — render inteiro em buffer de baixa resolução
+  (fator 2) com upscale nearest-neighbor (tudo vira pixel chunky, cena inteira
+  na mesma escala); personagem com contornos escuros (#20201c) em pernas,
+  braços, torso e cabeça; cabeça maior (5.1 + outline 5.9); paleta de contraste
+  (jaqueta #4d6636, calça #4a4454, pele #e0ac7e); pistola e facão chunky com
+  contorno. Verificado: blocos 2x2 uniformes (98.5%), pistola apontando certo,
+  bainha conectada, sem membros flutuantes.
 - v0.7.0: TELHADO dinâmico (aparece quando o player está fora no térreo, some ao
   entrar — estilo Zomboid), paredes 26px de altura com fade ajustado, carcaça de
   carro enferrujada + lixeiras + arbustos no quintal, drawBox com mais volume.

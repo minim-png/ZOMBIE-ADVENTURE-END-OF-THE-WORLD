@@ -63,9 +63,9 @@ export function createHumanoidState(palette) {
     recoil: 0,
     flash: 0,
     palette: palette || {
-      jacket: '#4a5d3a', jacketDark: '#39482c',
-      pants: '#46414d', boot: '#2a2622',
-      skin: '#d9a878', hair: '#3f2d1e'
+      jacket: '#4d6636', jacketDark: '#38482a',
+      pants: '#4a4454', boot: '#2a2622',
+      skin: '#e0ac7e', hair: '#3f2d1e'
     }
   };
 }
@@ -157,10 +157,13 @@ export function drawHumanoid(ctx, s) {
   }
 
   function drawLeg(hip, foot, lift) {
-    limb(ctx, [[hip.x, hipY], [foot.x, -2 - lift]], [4.6], [p.pants]);
+    limb(ctx, [[hip.x, hipY], [foot.x, -2 - lift]], [6.0], ['#20201c']);
+    limb(ctx, [[hip.x, hipY], [foot.x, -2 - lift]], [4.4], [p.pants]);
     ctx.save();
     ctx.translate(foot.x, -2 - lift);
     ctx.rotate(Math.atan2(fy, fx));
+    ctx.fillStyle = '#181512';
+    ctx.fillRect(-2.9, -2, 6.4, 4);
     ctx.fillStyle = p.boot;
     ctx.fillRect(-2.4, -1.5, 5.4, 3);
     ctx.restore();
@@ -223,7 +226,12 @@ export function drawHumanoid(ctx, s) {
     const maxD = 10.4;
     if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
     const elbow = solveIK(sh.x, sh.y, sh.x + dx, sh.y + dy, 6.6, 6.6, 0.2);
-    limb(ctx, [[sh.x, sh.y], [elbow.ex, elbow.ey], [elbow.hx, elbow.hy]], [3.5, 3], [p.jacket, p.jacket]);
+    limb(ctx, [[sh.x, sh.y], [elbow.ex, elbow.ey], [elbow.hx, elbow.hy]], [4.9, 4.4], ['#20201c', '#20201c']);
+    limb(ctx, [[sh.x, sh.y], [elbow.ex, elbow.ey], [elbow.hx, elbow.hy]], [3.4, 3], [p.jacket, p.jacket]);
+    ctx.fillStyle = '#20201c';
+    ctx.beginPath();
+    ctx.arc(elbow.hx, elbow.hy, 2.5, 0, TAU);
+    ctx.fill();
     ctx.fillStyle = p.skin;
     ctx.beginPath();
     ctx.arc(elbow.hx, elbow.hy, 1.8, 0, TAU);
@@ -261,7 +269,8 @@ export function drawHumanoid(ctx, s) {
   }
 
   function drawTorsoAndHead() {
-    limb(ctx, [[0, hipY], [shGX, shY]], [9.8], [p.jacket]);
+    limb(ctx, [[0, hipY], [shGX, shY]], [11.6], ['#20201c']);
+    limb(ctx, [[0, hipY], [shGX, shY]], [9.6], [p.jacket]);
 
     ctx.save();
     ctx.translate(shGX, shY);
@@ -305,14 +314,18 @@ export function drawHumanoid(ctx, s) {
 
     const faceVisible = Math.sin(s.headDir) > -0.05;
     const hdx = Math.cos(s.headDir), hdy = Math.sin(s.headDir);
+    ctx.fillStyle = '#1c1712';
+    ctx.beginPath();
+    ctx.arc(headX, headY, 5.9, 0, TAU);
+    ctx.fill();
     ctx.fillStyle = p.hair;
     ctx.beginPath();
-    ctx.arc(headX, headY, 4.8, 0, TAU);
+    ctx.arc(headX, headY, 5.1, 0, TAU);
     ctx.fill();
     if (faceVisible) {
       ctx.fillStyle = p.skin;
       ctx.beginPath();
-      ctx.arc(headX + hdx * 1.5, headY + hdy * 1.1, 3.4, 0, TAU);
+      ctx.arc(headX + hdx * 1.5, headY + hdy * 1.1, 3.7, 0, TAU);
       ctx.fill();
       if (hdy > 0.2) {
         ctx.fillStyle = '#2b2620';
@@ -344,17 +357,19 @@ export function drawHumanoid(ctx, s) {
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.rotate(s.aimDir - (s.recoil > 0.4 ? 0.1 : 0));
-    ctx.strokeStyle = '#23262b';
+    ctx.strokeStyle = '#14151a';
     ctx.lineCap = 'round';
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 3.6;
     ctx.beginPath();
     ctx.moveTo(0.6, 0);
-    ctx.lineTo(0.6 + Math.cos(gripA) * 4.6, Math.sin(gripA) * 4.6);
+    ctx.lineTo(0.6 + Math.cos(gripA) * 4.8, Math.sin(gripA) * 4.8);
     ctx.stroke();
+    ctx.fillStyle = '#14151a';
+    ctx.fillRect(-2.0, -1.9, 10.2, 3.8);
     ctx.fillStyle = '#2a2d33';
-    ctx.fillRect(-1.6, -1.5, 8.6, 2.9);
+    ctx.fillRect(-1.6, -1.5, 9.4, 3.0);
     ctx.fillStyle = '#454a52';
-    ctx.fillRect(-1.6, -1.5, 8.6, 1.1);
+    ctx.fillRect(-1.6, -1.5, 9.4, 1.1);
     ctx.fillStyle = p.skin;
     ctx.beginPath();
     ctx.arc(0.6, 0.4, 1.9, 0, TAU);
@@ -384,8 +399,18 @@ export function drawHumanoid(ctx, s) {
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.rotate(wAngle);
+    ctx.fillStyle = '#1a1612';
+    ctx.fillRect(-3.1, -1.6, 5.2, 3.2);
     ctx.fillStyle = '#4a3320';
-    ctx.fillRect(-2.5, -1, 4, 2);
+    ctx.fillRect(-2.5, -1.1, 4, 2.2);
+    ctx.fillStyle = '#1a1612';
+    ctx.beginPath();
+    ctx.moveTo(1.1, -1.7);
+    ctx.lineTo(15.9, -1.3);
+    ctx.lineTo(17.1, 0.3);
+    ctx.lineTo(1.1, 1.7);
+    ctx.closePath();
+    ctx.fill();
     ctx.fillStyle = '#b9c4cc';
     ctx.beginPath();
     ctx.moveTo(1.5, -1.2);

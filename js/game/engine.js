@@ -8,11 +8,14 @@ import { t } from '../i18n.js';
 import { VERSION_LABEL } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
+const PIXEL = 2;
 
 export class Game {
   constructor() {
     this.canvas = $('game-canvas');
     this.ctx = this.canvas.getContext('2d');
+    this.buffer = document.createElement('canvas');
+    this.bctx = this.buffer.getContext('2d');
     this.input = createInput(this.canvas);
     this.hud = createHud(this.input);
     this.world = null;
@@ -70,6 +73,9 @@ export class Game {
     const h = this.canvas.clientHeight || window.innerHeight;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
+    this.buffer.width = Math.max(1, Math.ceil(this.canvas.width / PIXEL));
+    this.buffer.height = Math.max(1, Math.ceil(this.canvas.height / PIXEL));
+    this.bctx.imageSmoothingEnabled = false;
     this.dpr = dpr;
     this.zoom = Math.max(1.7, Math.min(2.8, h / (14 * T)));
   }
@@ -130,14 +136,17 @@ export class Game {
   }
 
   render() {
-    const ctx = this.ctx;
-    const cw = this.canvas.width, ch = this.canvas.height;
+    const ctx = this.bctx;
+    const cw = this.buffer.width, ch = this.buffer.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#0d0b09';
     ctx.fillRect(0, 0, cw, ch);
-    if (!this.world || !this.player) return;
+    if (!this.world || !this.player) {
+      this.blit();
+      return;
+    }
 
-    const z = this.zoom * this.dpr;
+    const z = this.zoom * this.dpr / PIXEL;
     const viewW = cw / z, viewH = ch / z;
     const view = { x: this.camera.x - viewW / 2, y: this.camera.y - viewH / 2, w: viewW, h: viewH };
     ctx.setTransform(z, 0, 0, z, -view.x * z, -view.y * z);
@@ -175,5 +184,13 @@ export class Game {
     ctx.fillRect(0, 0, cw, ch);
     ctx.fillStyle = 'rgba(255,196,130,0.035)';
     ctx.fillRect(0, 0, cw, ch);
+    this.blit();
+  }
+
+  blit() {
+    const ctx = this.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.buffer, 0, 0, this.canvas.width, this.canvas.height);
   }
 }
