@@ -207,7 +207,12 @@ export function drawFloors(ctx, world, f, view) {
   const t1y = Math.min(world.h - 1, Math.floor((view.y + view.h) / T));
   for (let ty = t0y; ty <= t1y; ty++) {
     for (let tx = t0x; tx <= t1x; tx++) {
-      drawFloorTile(ctx, f, tx, ty, world.floors[f].floor[ty * world.w + tx]);
+      let kind = world.floors[f].floor[ty * world.w + tx];
+      if (kind === FLOOR.VOID && f > 0) {
+        const below = world.floors[f - 1].floor[ty * world.w + tx];
+        kind = (below === FLOOR.VOID || below === FLOOR.WOOD || below === FLOOR.TILE) ? FLOOR.GRASS : below;
+      }
+      drawFloorTile(ctx, f, tx, ty, kind);
     }
   }
   for (let ty = t0y; ty <= t1y; ty++) {
@@ -288,13 +293,16 @@ const PROP_DRAW = {
     c.fillStyle = '#3a4a5a';
     c.fillRect(x + w * 0.2 + 1, y - h3 - 7, w * 0.6 - 2, 4);
   },
-  rug: (c, x, y, w, h) => {
-    c.fillStyle = '#7a4030';
+  rug: (c, x, y, w, h, h3, color) => {
+    const base = color || '#7a4030';
+    c.fillStyle = base;
     c.fillRect(x, y, w, h);
-    c.fillStyle = '#8f5040';
+    c.fillStyle = 'rgba(255,255,255,0.14)';
     c.fillRect(x + 3, y + 3, w - 6, h - 6);
-    c.fillStyle = '#6a3428';
+    c.fillStyle = 'rgba(0,0,0,0.22)';
     c.fillRect(x + 6, y + 6, w - 12, h - 12);
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x + 9, y + 9, w - 18, h - 18);
   },
   bed: (c, x, y, w, h, h3) => {
     c.fillStyle = '#e4ddcc';
@@ -423,7 +431,7 @@ export function drawProps(ctx, world, f, view, extras) {
     if (p.floor !== f) continue;
     if (p.x + p.w <= view.x || p.x >= view.x + view.w) continue;
     if (p.y + p.h <= view.y - 20 || p.y >= view.y + view.h + 20) continue;
-    list.push({ y: p.y + p.h, prop: p });
+    list.push({ y: p.flat ? -1e9 : p.y + p.h, prop: p });
   }
   if (extras) for (const e of extras) list.push(e);
   list.sort((a, b) => a.y - b.y);
@@ -437,7 +445,7 @@ export function drawProps(ctx, world, f, view, extras) {
         ctx.fillStyle = p.color || '#7a4030';
         ctx.fillRect(p.x, p.y, p.w, p.h);
       }
-      if (PROP_DRAW[p.kind]) PROP_DRAW[p.kind](ctx, p.x, p.y, p.w, p.h, 0);
+      if (PROP_DRAW[p.kind]) PROP_DRAW[p.kind](ctx, p.x, p.y, p.w, p.h, 0, p.color);
     } else {
       drawBox(ctx, p.x, p.y, p.w, p.h, p.h3, p.color, p.face || shade(p.color), PROP_DRAW[p.kind]);
     }
@@ -467,28 +475,41 @@ function drawDoorLeaf(ctx, hx, hy, angle, L, th, H) {
   ctx.fillStyle = 'rgba(0,0,0,0.20)';
   fillQuad(ctx, [A[0] + 2, A[1] + 2], [B[0] + 2, B[1] + 2], [C[0] + 2, C[1] + 2], [D[0] + 2, D[1] + 2]);
 
+  const sil = vy > 0 ? [Dt, Ct, C, D] : [At, Bt, B, A];
   ctx.fillStyle = '#8a6134';
-  if (vy > 0) fillQuad(ctx, Bt, Ct, C, B);
-  else fillQuad(ctx, At, Dt, D, A);
+  fillQuad(ctx, sil[0], sil[1], sil[2], sil[3]);
+
+  const topA = sil[0], topB = sil[1], botA = sil[3], botB = sil[2];
+  const corner = (t, hf) => {
+    const x = topA[0] + (topB[0] - topA[0]) * t;
+    const yT = topA[1] + (topB[1] - topA[1]) * t;
+    const yB = botA[1] + (botB[1] - botA[1]) * t;
+    return [x, yT + (yB - yT) * hf];
+  };
+  ctx.fillStyle = 'rgba(0,0,0,0.17)';
+  fillQuad(ctx, corner(0.12, 0.2), corner(0.44, 0.2), corner(0.44, 0.82), corner(0.12, 0.82));
+  fillQuad(ctx, corner(0.56, 0.2), corner(0.88, 0.2), corner(0.88, 0.82), corner(0.56, 0.82));
+
   if (uy > 0.05) {
     ctx.fillStyle = '#6a4a2e';
     fillQuad(ctx, Bt, Ct, B, C);
+  } else if (uy < -0.05) {
+    ctx.fillStyle = '#6a4a2e';
+    fillQuad(ctx, At, Dt, A, D);
   }
 
   ctx.fillStyle = '#a8763e';
   fillQuad(ctx, At, Bt, Ct, Dt);
-  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.strokeStyle = 'rgba(255,235,200,0.30)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(At[0], At[1]);
-  ctx.lineTo(Bt[0], Bt[1]);
+  ctx.moveTo(topA[0], topA[1]);
+  ctx.lineTo(topB[0], topB[1]);
   ctx.stroke();
 
-  const faceSide = vy > 0 ? 1 : 0;
-  const hpx = hx + ux * L * 0.78 + vx * th * faceSide;
-  const hpy = hy + uy * L * 0.78 + vy * th * faceSide - H * 0.5;
+  const hp = corner(0.78, 0.5);
   ctx.fillStyle = '#c9b458';
-  ctx.fillRect(hpx - 1.2, hpy - 1.2, 2.4, 2.4);
+  ctx.fillRect(hp[0] - 1.2, hp[1] - 1.2, 2.4, 2.4);
 }
 
 const shadeCache = {};
@@ -512,7 +533,7 @@ export function drawWalls(ctx, world, f, view, player) {
       if (code === WALL.NONE) continue;
       let alpha = 1;
       const dRef = code === WALL.DOOR ? doorAt(world, f, tx, ty) : null;
-      if (player && !(dRef && dRef.open)) {
+      if (player) {
         const py = player.y, px2 = player.x;
         const overlapY = py > ty * T - 18 && py < ty * T + T;
         const overlapX = px2 > tx * T - 18 && px2 < tx * T + T + 18;
@@ -554,20 +575,20 @@ export function drawWalls(ctx, world, f, view, player) {
           let angle, hgx, hgy;
           if (horiz) {
             if (first) {
-              angle = -1.15;
+              angle = -0.6;
               hgx = x + 3.5;
               hgy = y + T - 2;
             } else {
-              angle = Math.PI + 1.15;
+              angle = Math.PI + 0.6;
               hgx = x + T - 3.5;
               hgy = y + T - 2;
             }
           } else {
-            angle = Math.PI / 2 - 1.15;
+            angle = Math.PI / 2 - 0.6;
             hgx = x + 2;
             hgy = y + 3.5;
           }
-          drawDoorLeaf(ctx, hgx, hgy, angle, T - 8, 5, 16);
+          drawDoorLeaf(ctx, hgx, hgy, angle, T - 7, 6, 17);
         } else {
           ctx.fillStyle = '#4a3626';
           ctx.fillRect(x, y - H, T, T + H);

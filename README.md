@@ -9,7 +9,7 @@ Roda no navegador de PC e celular — e é a base para o futuro APK via Capacito
 
 ## Versão
 
-O contador de versão aparece no menu principal e no HUD (`v0.5.0 · etapas 1-3`).
+O contador de versão aparece no menu principal e no HUD (`v0.5.1 · etapas 1-3`).
 A cada entrega nova, atualize `VERSION` em `js/version.js`.
 
 ## Como rodar
