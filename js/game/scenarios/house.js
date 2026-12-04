@@ -64,10 +64,10 @@ export function buildHouse() {
   fillRect(world, 1, HOUSE.x0, HOUSE.y0, HOUSE.x1 - HOUSE.x0 + 1, HOUSE.y1 - HOUSE.y0 + 1, FLOOR.WOOD, null);
   buildCommon(world);
 
-  fillRect(world, 1, 0, 0, W, 4, FLOOR.WOOD, WALL.WALL);
-  fillRect(world, 1, 0, 21, W, H - 21, FLOOR.WOOD, WALL.WALL);
-  fillRect(world, 1, 0, 4, 6, 17, FLOOR.WOOD, WALL.WALL);
-  fillRect(world, 1, 34, 4, W - 34, 17, FLOOR.WOOD, WALL.WALL);
+  fillRect(world, 1, 0, 0, W, 4, FLOOR.VOID, WALL.NONE);
+  fillRect(world, 1, 0, 21, W, H - 21, FLOOR.VOID, WALL.NONE);
+  fillRect(world, 1, 0, 4, 6, 17, FLOOR.VOID, WALL.NONE);
+  fillRect(world, 1, 34, 4, W - 34, 17, FLOOR.VOID, WALL.NONE);
 
   addWindows(world, 0);
   addWindows(world, 1);

@@ -2,17 +2,24 @@ const TAU = Math.PI * 2;
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 
-function solveIK(sx, sy, hx, hy, a, b) {
+function solveIK(sx, sy, hx, hy, a, b, bendScale = 1) {
   let dx = hx - sx, dy = hy - sy;
   let d = Math.hypot(dx, dy);
   const maxD = a + b - 0.05;
   if (d > maxD) { dx *= maxD / d; dy *= maxD / d; d = maxD; }
   if (d < 0.5) { dx = 0.5; dy = 0; d = 0.5; }
   const along = (a * a - b * b + d * d) / (2 * d);
-  const h = Math.sqrt(Math.max(0, a * a - along * along));
+  const h = Math.sqrt(Math.max(0, a * a - along * along)) * bendScale;
   const ux = dx / d, uy = dy / d;
   const mx = sx + ux * along, my = sy + uy * along;
   return { ex: mx - uy * h, ey: my + ux * h, hx: sx + dx, hy: sy + dy };
+}
+
+function angDiff(a, b) {
+  let d = (b - a) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return d;
 }
 
 function limb(ctx, x1, y1, x2, y2, x3, y3, w1, w2, c1, c2) {
@@ -57,17 +64,30 @@ export function createHumanoidState(palette) {
 export function updateHumanoidAnim(s, dt, moveX, moveY, aimX, aimY, speedRatio) {
   s.time += dt;
   const moving = Math.hypot(moveX, moveY) > 0.08;
-  if (moving) {
-    s.bodyDir = Math.atan2(moveY, moveX);
-    s.walkPhase += dt * (s.run ? 11 : 8) * Math.max(0.4, speedRatio);
-  }
-  s.moving = moving;
   if (aimX !== 0 || aimY !== 0) {
     s.aimDir = Math.atan2(aimY, aimX);
   }
-  let d = ((s.aimDir - s.bodyDir + Math.PI) % TAU + TAU) % TAU - Math.PI;
-  const max = Math.PI * 0.62;
-  s.headDir = s.bodyDir + Math.max(-max, Math.min(max, d));
+
+  let target = s.bodyDir;
+  if (moving) {
+    const moveDir = Math.atan2(moveY, moveX);
+    const cone = 1.15;
+    const da = angDiff(moveDir, s.aimDir);
+    target = Math.abs(da) > cone ? s.aimDir - Math.sign(da) * cone : moveDir;
+    s.walkPhase += dt * (s.run ? 11 : 8) * Math.max(0.4, speedRatio);
+  } else {
+    const cone = 1.05;
+    const da = angDiff(s.bodyDir, s.aimDir);
+    if (Math.abs(da) > cone) target = s.aimDir - Math.sign(da) * cone;
+  }
+  const turnSpeed = moving ? 9 : 6.5;
+  const db = angDiff(s.bodyDir, target);
+  s.bodyDir += Math.max(-turnSpeed * dt, Math.min(turnSpeed * dt, db));
+  s.moving = moving;
+
+  const dh = angDiff(s.bodyDir, s.aimDir);
+  const maxH = Math.PI / 3;
+  s.headDir = s.bodyDir + Math.max(-maxH, Math.min(maxH, dh));
   s.recoil = Math.max(0, s.recoil - dt * 5);
   s.flash = Math.max(0, s.flash - dt * 12);
   if (s.swing) {
@@ -98,10 +118,17 @@ export function drawHumanoid(ctx, s) {
   ctx.save();
   ctx.translate(s.x, s.y);
 
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.save();
+  ctx.translate(fx * 1.2, 1.2);
+  ctx.scale(1, 0.42);
+  const shGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, 9.5);
+  shGrad.addColorStop(0, 'rgba(0,0,0,0.38)');
+  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shGrad;
   ctx.beginPath();
-  ctx.ellipse(fx * 1.2, 1.2, 8.2, 3.6, 0, 0, TAU);
+  ctx.arc(0, 0, 9.5, 0, TAU);
   ctx.fill();
+  ctx.restore();
 
   const hipL = { x: -rx * 2.6, y: -ry * 2.6 };
   const hipR = { x: rx * 2.6, y: ry * 2.6 };
@@ -124,8 +151,7 @@ export function drawHumanoid(ctx, s) {
 
   function drawLeg(hip, foot, lift) {
     const mx = (hip.x + foot.x) / 2, my = (hip.y + foot.y) / 2;
-    const dHor = Math.hypot(foot.x - hip.x, foot.y - hip.y);
-    const kneeFwd = Math.max(0.8, 5.5 - dHor * 0.5) + speed * 1.4;
+    const kneeFwd = 0.7 + speed * 0.5;
     const kneeG = { x: mx + fx * kneeFwd, y: my + fy * kneeFwd };
     const kneeY = -(hipH / 2 + 2.5 + lift * 0.3);
     const footY = -2.2 - lift;
@@ -190,7 +216,7 @@ export function drawHumanoid(ctx, s) {
 
   function drawArm(sh, hand) {
     const t = handScr(hand);
-    const elbow = solveIK(sh.x, sh.y, t.x, t.y, 6.4, 6.4);
+    const elbow = solveIK(sh.x, sh.y, t.x, t.y, 6.6, 6.6, 0.32);
     limb(ctx, sh.x, sh.y, elbow.ex, elbow.ey, elbow.hx, elbow.hy, 3.4, 2.9, p.jacket, p.jacket);
     ctx.fillStyle = p.skin;
     ctx.beginPath();

@@ -141,42 +141,30 @@ export class Game {
     ctx.setTransform(z, 0, 0, z, -view.x * z, -view.y * z);
 
     const f = this.player.st.floor;
-    ctx.save();
-    if (f === 1) {
-      ctx.globalAlpha = 0.3;
-      drawFloors(ctx, this.world, 0, view);
-      drawWalls(ctx, this.world, 0, view, null);
-    }
-    ctx.restore();
 
     drawFloors(ctx, this.world, f, view);
     drawProps(ctx, this.world, f, view);
-
-    if (f === 0) {
-      ctx.save();
-      ctx.globalAlpha = 0.12;
-      drawWalls(ctx, this.world, 1, view, null);
-      ctx.restore();
-    }
-
-    const fade = transitionAlpha(this.player);
-    if (fade > 0 && this.player.transition && this.player.transition.t >= 0) {
-      ctx.fillStyle = `rgba(10,8,6,${fade * 0.9})`;
-      ctx.fillRect(view.x, view.y, view.w, view.h);
-    } else if (this.player.transition && this.player.transition.t < 0) {
-      ctx.fillStyle = `rgba(10,8,6,${Math.max(0, 1 + this.player.transition.t) * 0.9})`;
-      ctx.fillRect(view.x, view.y, view.w, view.h);
-    }
 
     drawWalls(ctx, this.world, f, view, this.player.st);
     drawPlayer(ctx, this.player);
     drawEffects(ctx, this.effects, f);
 
+    const fade = transitionAlpha(this.player);
+    if (fade > 0 && this.player.transition && this.player.transition.t >= 0) {
+      ctx.fillStyle = `rgba(10,8,6,${fade * 0.92})`;
+      ctx.fillRect(view.x, view.y, view.w, view.h);
+    } else if (this.player.transition && this.player.transition.t < 0) {
+      ctx.fillStyle = `rgba(10,8,6,${Math.max(0, 1 + this.player.transition.t) * 0.92})`;
+      ctx.fillRect(view.x, view.y, view.w, view.h);
+    }
+
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const grd = ctx.createRadialGradient(cw / 2, ch / 2, ch * 0.35, cw / 2, ch / 2, ch * 0.85);
+    const grd = ctx.createRadialGradient(cw / 2, ch / 2, ch * 0.32, cw / 2, ch / 2, ch * 0.85);
     grd.addColorStop(0, 'rgba(0,0,0,0)');
-    grd.addColorStop(1, 'rgba(8,6,4,0.45)');
+    grd.addColorStop(1, 'rgba(8,6,4,0.5)');
     ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = 'rgba(255,196,130,0.035)';
     ctx.fillRect(0, 0, cw, ch);
   }
 }

@@ -1,6 +1,6 @@
 export const T = 32;
 
-export const FLOOR = { GRASS: 0, WOOD: 1, TILE: 2, PORCH: 3, PATH: 4, LANDING: 5, STEP: 6 };
+export const FLOOR = { GRASS: 0, WOOD: 1, TILE: 2, PORCH: 3, PATH: 4, LANDING: 5, STEP: 6, VOID: 7 };
 export const WALL = { NONE: 0, WALL: 1, DOOR: 2, WINDOW: 3 };
 
 const FLOOR_COLORS = {
@@ -10,7 +10,8 @@ const FLOOR_COLORS = {
   [FLOOR.PORCH]: { base: '#96703f', alt: ['#8c6839', '#a07946'] },
   [FLOOR.PATH]: { base: '#9a927e', alt: ['#8f8874', '#a59d89'] },
   [FLOOR.LANDING]: { base: '#7a5c3e', alt: ['#715539', '#846444'] },
-  [FLOOR.STEP]: { base: '#8a8578', alt: ['#7f7a6e', '#958f81'] }
+  [FLOOR.STEP]: { base: '#8a8578', alt: ['#7f7a6e', '#958f81'] },
+  [FLOOR.VOID]: { base: '#1c1916', alt: ['#181512', '#201c18'] }
 };
 
 function hash2(x, y) {
@@ -70,6 +71,8 @@ function doorAt(world, f, tx, ty) {
 }
 
 export function tileSolid(world, f, tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= world.w || ty >= world.h) return true;
+  if (world.floors[f].floor[ty * world.w + tx] === FLOOR.VOID) return true;
   const w = getWall(world, f, tx, ty);
   if (w === WALL.NONE) return false;
   if (w === WALL.DOOR) {
@@ -142,28 +145,56 @@ function drawFloorTile(ctx, f, tx, ty, kind) {
   if (!c) return;
   const x = tx * T, y = ty * T;
   const h1 = hash2(tx, ty);
+  const h2 = hash2(ty * 7 + 3, tx * 13 + 1);
   ctx.fillStyle = c.alt[Math.floor(h1 * c.alt.length)];
   ctx.fillRect(x, y, T, T);
   if (kind === FLOOR.WOOD || kind === FLOOR.PORCH || kind === FLOOR.LANDING) {
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    ctx.fillRect(x, y + (h1 > 0.5 ? 10 : 22), T, 1);
-    ctx.fillRect(x + Math.floor(h1 * T), y, 1, T);
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    for (let py = 0; py < T; py += 16) ctx.fillRect(x, y + py, T, 1);
+    const seam = 6 + Math.floor(h2 * 20);
+    ctx.fillRect(x + seam, y, 1, 8);
+    ctx.fillRect(x + ((seam + 14) % T), y + 16, 1, 8);
+    if (h2 > 0.72) {
+      ctx.fillStyle = 'rgba(0,0,0,0.06)';
+      ctx.fillRect(x, y + 16, T, 8);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    ctx.fillRect(x, y, T, 2);
   } else if (kind === FLOOR.TILE) {
-    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
     ctx.fillRect(x, y, T, 1);
     ctx.fillRect(x, y, 1, T);
     if ((tx + ty) % 2 === 0) {
-      ctx.fillStyle = 'rgba(0,0,0,0.04)';
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
       ctx.fillRect(x + 1, y + 1, T - 1, T - 1);
     }
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    if (h1 > 0.6) ctx.fillRect(x + 4 + Math.floor(h2 * 18), y + 5, 5, 2);
   } else if (kind === FLOOR.GRASS) {
-    if (h1 > 0.75) {
-      ctx.fillStyle = 'rgba(0,0,0,0.1)';
-      ctx.fillRect(x + Math.floor(h1 * 20) + 4, y + Math.floor(hash2(ty, tx) * 20) + 4, 2, 3);
+    if (h1 > 0.55) {
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.beginPath();
+      ctx.ellipse(x + h2 * T, y + h1 * T, 9, 5, 0, 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(30,50,20,0.5)';
+    if (h1 > 0.7) {
+      ctx.fillRect(x + 5 + Math.floor(h2 * 20), y + 8, 1, 3);
+      ctx.fillRect(x + 9 + Math.floor(h2 * 16), y + 18, 1, 3);
+    }
+  } else if (kind === FLOOR.PATH) {
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(x + hash2(tx * 3 + i, ty) * 30, y + hash2(tx, ty * 5 + i) * 30, 2, 1);
     }
   } else if (kind === FLOOR.STEP) {
     ctx.fillStyle = 'rgba(0,0,0,0.15)';
     ctx.fillRect(x, y + ((ty % 2) * 8), T, 2);
+  } else if (kind === FLOOR.VOID) {
+    if (h1 > 0.8) {
+      ctx.fillStyle = 'rgba(255,255,255,0.02)';
+      ctx.fillRect(x + 4, y + 6, T - 8, 3);
+    }
   }
 }
 
@@ -177,14 +208,48 @@ export function drawFloors(ctx, world, f, view) {
       drawFloorTile(ctx, f, tx, ty, world.floors[f].floor[ty * world.w + tx]);
     }
   }
+  for (let ty = t0y; ty <= t1y; ty++) {
+    for (let tx = t0x; tx <= t1x; tx++) {
+      const code = world.floors[f].wall[ty * world.w + tx];
+      if (code === WALL.NONE) continue;
+      if (code === WALL.DOOR) {
+        const d = doorAt(world, f, tx, ty);
+        if (d && d.open) continue;
+      }
+      if (ty + 1 < world.h && world.floors[f].wall[(ty + 1) * world.w + tx] === WALL.NONE) {
+        const south = world.floors[f].floor[(ty + 1) * world.w + tx];
+        if (south !== FLOOR.VOID) {
+          const grd = ctx.createLinearGradient(0, (ty + 1) * T, 0, (ty + 1) * T + 7);
+          grd.addColorStop(0, 'rgba(0,0,0,0.26)');
+          grd.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grd;
+          ctx.fillRect(tx * T, (ty + 1) * T, T, 7);
+        }
+      }
+    }
+  }
+
   for (const s of world.stairs) {
     if (s.from !== f) continue;
-    ctx.fillStyle = 'rgba(60,50,40,0.35)';
+    ctx.fillStyle = '#6b543c';
     ctx.fillRect(s.x, s.y, s.w, s.h);
-    ctx.fillStyle = 'rgba(255,240,200,0.5)';
-    const steps = Math.floor(s.h / 8);
-    for (let i = 0; i < steps; i++) {
-      ctx.fillRect(s.x, s.y + i * 8, s.w, 2);
+    for (let i = 0; i < s.h; i += 8) {
+      ctx.fillStyle = i % 16 === 0 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.22)';
+      ctx.fillRect(s.x, s.y + i, s.w, 4);
+    }
+    ctx.strokeStyle = 'rgba(255,240,200,0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+    const cxm = s.x + s.w / 2;
+    ctx.fillStyle = 'rgba(255,240,200,0.4)';
+    for (let i = 0; i < 3; i++) {
+      const ay = s.y + s.h - 14 - i * 12;
+      ctx.beginPath();
+      ctx.moveTo(cxm - 6, ay + 6);
+      ctx.lineTo(cxm, ay);
+      ctx.lineTo(cxm + 6, ay + 6);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 }
@@ -198,6 +263,10 @@ function drawBox(ctx, x, y, pw, ph, h3, cap, face, detail) {
   ctx.fillRect(x, y - h3, pw, ph);
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.fillRect(x, y - h3, pw, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  ctx.fillRect(x, y - h3 + ph - 3, pw, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(x, y + ph - 3, pw, 3);
   ctx.fillStyle = 'rgba(0,0,0,0.22)';
   ctx.fillRect(x, y + ph - h3, pw, 1.5);
   if (detail) detail(ctx, x, y, pw, ph, h3);
@@ -406,28 +475,45 @@ export function drawWalls(ctx, world, f, view, player) {
         ctx.fillRect(x + 4, y + T - H / 2, T - 8, 2);
       } else if (code === WALL.DOOR) {
         const d = doorAt(world, f, tx, ty);
+        const horiz = !d || d.orient === 'h';
         if (d && d.open) {
-          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.fillStyle = '#a08a68';
           ctx.fillRect(x, y, T, T);
-          ctx.fillStyle = '#6a4a2e';
-          if (d.orient === 'h') {
-            ctx.fillRect(x, y + T - 5, 4, T - 5);
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.fillRect(x, y + T - 3, T, 3);
+          ctx.fillStyle = '#4a3626';
+          if (horiz) {
+            ctx.fillRect(x, y - H, 4, T + H);
+            ctx.fillRect(x + T - 4, y - H, 4, T + H);
+            ctx.fillStyle = '#7d5a38';
+            ctx.fillRect(x + 2, y + 2, 5, T - 4);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(x + 6, y + 2, 1, T - 4);
+            ctx.fillStyle = '#c9b458';
+            ctx.fillRect(x + 3.5, y + 5, 2, 2);
           } else {
-            ctx.fillRect(x, y, T - 4, 4);
+            ctx.fillRect(x, y - H, T, 4);
+            ctx.fillRect(x, y + T - 4, T, 4);
+            ctx.fillStyle = '#7d5a38';
+            ctx.fillRect(x + 2, y + T - 7, T - 4, 5);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(x + 2, y + T - 8, T - 4, 1);
+            ctx.fillStyle = '#c9b458';
+            ctx.fillRect(x + 5, y + T - 6.5, 2, 2);
           }
-          ctx.fillStyle = '#7d5a38';
-          if (d.orient === 'h') ctx.fillRect(x + T - 5, y + 2, 4, T - 4);
-          else ctx.fillRect(x + 2, y + T - 5, T - 4, 4);
         } else {
-          ctx.fillStyle = '#5a3f26';
+          ctx.fillStyle = '#4a3626';
           ctx.fillRect(x, y - H, T, T + H);
-          ctx.fillStyle = '#7d5a38';
-          ctx.fillRect(x + 2, y - H + 2, T - 4, T + H - 4);
-          ctx.fillStyle = '#6a4a2e';
-          ctx.fillRect(x + 3, y - H + 3, T - 6, H - 4);
+          ctx.fillStyle = '#8a6134';
+          ctx.fillRect(x + 2.5, y - H + 2.5, T - 5, T + H - 5);
+          ctx.fillStyle = 'rgba(255,255,255,0.10)';
+          ctx.fillRect(x + 2.5, y - H + 2.5, T - 5, 3);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.fillRect(x + 5.5, y - H + 5, T - 11, (T + H) * 0.42);
+          ctx.fillRect(x + 5.5, y - H + (T + H) * 0.5, T - 11, (T + H) * 0.36);
           ctx.fillStyle = '#c9b458';
-          const mid = (d && d.tx + d.tw / 2 === tx + 0.5);
-          if (mid) ctx.fillRect(x + (d.orient === 'h' ? T - 8 : T - 8), y - 4, 2.5, 2.5);
+          const isFirst = !d || d.tx === tx;
+          if (isFirst) ctx.fillRect(x + (horiz ? T - 8 : T - 8), y + 2, 2.5, 2.5);
         }
       }
       ctx.restore();
@@ -439,16 +525,27 @@ function drawWallTile(ctx, x, y, w, h, H, f, tx, ty) {
   const exterior = isExteriorWall(tx, ty);
   const capC = exterior ? '#b8ab92' : '#cfc2a8';
   const faceC = exterior ? '#8a7d64' : '#a3947a';
+  const h1 = hash2(tx, ty);
   ctx.fillStyle = capC;
   ctx.fillRect(x, y - H, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  for (let yy = 4; yy < h; yy += 6) ctx.fillRect(x, y - H + yy, w, 1);
+  if (h1 > 0.5) {
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fillRect(x, y - H, w, h / 2);
+  }
   ctx.fillStyle = faceC;
   ctx.fillRect(x, y + h - H, w, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.fillRect(x, y - H, w, 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.09)';
+  ctx.fillRect(x, y + h - H, w, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x, y + h - 5, w, 5);
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(x, y + h - H, w, 1.5);
-  ctx.fillStyle = 'rgba(0,0,0,0.06)';
-  if ((tx + ty) % 2 === 0) ctx.fillRect(x, y - H, w / 2, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.07)';
+  if (h1 > 0.5) ctx.fillRect(x, y - H, w / 2, h);
 }
 
 let extCheck = null;
