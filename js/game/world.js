@@ -449,15 +449,18 @@ export function drawWalls(ctx, world, f, view, player) {
   const t1x = Math.min(world.w - 1, Math.floor((view.x + view.w) / T) + 1);
   const t0y = Math.max(0, Math.floor(view.y / T) - 1);
   const t1y = Math.min(world.h - 1, Math.floor((view.y + view.h) / T) + 2);
-  const pTileY = player ? Math.floor(player.y / T) : -99;
-
   for (let ty = t0y; ty <= t1y; ty++) {
     for (let tx = t0x; tx <= t1x; tx++) {
       const code = getWall(world, f, tx, ty);
       if (code === WALL.NONE) continue;
       let alpha = 1;
-      const dy = ty - pTileY;
-      if (player && dy >= 1 && dy <= 2) alpha = dy === 1 ? 0.3 : 0.55;
+      const dRef = code === WALL.DOOR ? doorAt(world, f, tx, ty) : null;
+      if (player && !(dRef && dRef.open)) {
+        const py = player.y, px2 = player.x;
+        const overlapY = py > ty * T - 18 && py < ty * T + T;
+        const overlapX = px2 > tx * T - 18 && px2 < tx * T + T + 18;
+        if (overlapY && overlapX) alpha = 0.35;
+      }
       ctx.save();
       ctx.globalAlpha = alpha;
       const x = tx * T, y = ty * T;

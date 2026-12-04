@@ -113,7 +113,7 @@ export function updatePlayer(p, dt, input, world, eff) {
         st.floor = z.to;
         st.x = z.spawn.x;
         st.y = z.spawn.y;
-        p.floorCooldown = 0.8;
+        p.floorCooldown = 1.2;
         p.transition = { t: -1, zone: null };
       }
     } else if (p.transition.t >= 0) {
