@@ -5,6 +5,7 @@ import { createEffects, updateEffects, drawEffects } from './effects.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { t } from '../i18n.js';
+import { VERSION_LABEL } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -53,6 +54,7 @@ export class Game {
     $('btn-resume').addEventListener('click', () => this.setPaused(false));
     $('btn-quit').addEventListener('click', () => { this.setPaused(false); this.stop(); });
 
+    document.getElementById('hud-version').textContent = VERSION_LABEL;
     window.addEventListener('resize', () => this.resize());
     this.resize();
   }

@@ -7,6 +7,11 @@ independente (referência Project Zomboid).
 Feito em **HTML5 + JavaScript puro** (Canvas 2D, sem build, sem dependências).
 Roda no navegador de PC e celular — e é a base para o futuro APK via Capacitor.
 
+## Versão
+
+O contador de versão aparece no menu principal e no HUD (`v0.4.0 · etapas 1-3`).
+A cada entrega nova, atualize `VERSION` em `js/version.js`.
+
 ## Como rodar
 
 Qualquer servidor estático serve:

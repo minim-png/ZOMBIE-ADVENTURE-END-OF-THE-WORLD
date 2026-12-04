@@ -1,5 +1,6 @@
 import { t, setLang, lang, applyAll } from '../i18n.js';
 import { createCityMap } from './cityMap.js';
+import { VERSION_LABEL } from '../version.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,6 +14,7 @@ const REGION_META = {
 export function initMenu(onStart) {
   applyAll();
   syncLangButtons();
+  $('menu-version').textContent = VERSION_LABEL;
 
   const titleScreen = $('menu-title-screen');
   const mapScreen = $('menu-map-screen');

@@ -434,6 +434,53 @@ export function drawProps(ctx, world, f, view) {
   }
 }
 
+function fillQuad(ctx, p1, p2, p3, p4) {
+  ctx.beginPath();
+  ctx.moveTo(p1[0], p1[1]);
+  ctx.lineTo(p2[0], p2[1]);
+  ctx.lineTo(p3[0], p3[1]);
+  ctx.lineTo(p4[0], p4[1]);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawDoorLeaf(ctx, hx, hy, angle, L, th, H) {
+  const ux = Math.cos(angle), uy = Math.sin(angle);
+  const vx = -uy, vy = ux;
+  const A = [hx, hy];
+  const B = [hx + ux * L, hy + uy * L];
+  const C = [B[0] + vx * th, B[1] + vy * th];
+  const D = [A[0] + vx * th, A[1] + vy * th];
+  const up = (pt) => [pt[0], pt[1] - H];
+  const At = up(A), Bt = up(B), Ct = up(C), Dt = up(D);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  fillQuad(ctx, [A[0] + 2, A[1] + 2], [B[0] + 2, B[1] + 2], [C[0] + 2, C[1] + 2], [D[0] + 2, D[1] + 2]);
+
+  ctx.fillStyle = '#8a6134';
+  if (vy > 0) fillQuad(ctx, Bt, Ct, C, B);
+  else fillQuad(ctx, At, Dt, D, A);
+  if (uy > 0.05) {
+    ctx.fillStyle = '#6a4a2e';
+    fillQuad(ctx, Bt, Ct, B, C);
+  }
+
+  ctx.fillStyle = '#a8763e';
+  fillQuad(ctx, At, Bt, Ct, Dt);
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(At[0], At[1]);
+  ctx.lineTo(Bt[0], Bt[1]);
+  ctx.stroke();
+
+  const faceSide = vy > 0 ? 1 : 0;
+  const hpx = hx + ux * L * 0.78 + vx * th * faceSide;
+  const hpy = hy + uy * L * 0.78 + vy * th * faceSide - H * 0.5;
+  ctx.fillStyle = '#c9b458';
+  ctx.fillRect(hpx - 1.2, hpy - 1.2, 2.4, 2.4);
+}
+
 const shadeCache = {};
 function shade(hex) {
   if (shadeCache[hex]) return shadeCache[hex];
@@ -486,24 +533,31 @@ export function drawWalls(ctx, world, f, view, player) {
           ctx.fillRect(x, y + T - 3, T, 3);
           ctx.fillStyle = '#4a3626';
           if (horiz) {
-            ctx.fillRect(x, y - H, 4, T + H);
-            ctx.fillRect(x + T - 4, y - H, 4, T + H);
-            ctx.fillStyle = '#7d5a38';
-            ctx.fillRect(x + 2, y + 2, 5, T - 4);
-            ctx.fillStyle = 'rgba(0,0,0,0.25)';
-            ctx.fillRect(x + 6, y + 2, 1, T - 4);
-            ctx.fillStyle = '#c9b458';
-            ctx.fillRect(x + 3.5, y + 5, 2, 2);
+            ctx.fillRect(x, y - H, 3, T + H);
+            ctx.fillRect(x + T - 3, y - H, 3, T + H);
           } else {
-            ctx.fillRect(x, y - H, T, 4);
-            ctx.fillRect(x, y + T - 4, T, 4);
-            ctx.fillStyle = '#7d5a38';
-            ctx.fillRect(x + 2, y + T - 7, T - 4, 5);
-            ctx.fillStyle = 'rgba(0,0,0,0.25)';
-            ctx.fillRect(x + 2, y + T - 8, T - 4, 1);
-            ctx.fillStyle = '#c9b458';
-            ctx.fillRect(x + 5, y + T - 6.5, 2, 2);
+            ctx.fillRect(x, y - H, T, 3);
+            ctx.fillRect(x, y + T - 3, T, 3);
           }
+          const first = !d || tx === d.tx;
+          const last = d ? tx === d.tx + d.tw - 1 : true;
+          let angle, hgx, hgy;
+          if (horiz) {
+            if (first) {
+              angle = -1.15;
+              hgx = x + 3.5;
+              hgy = y + T - 2;
+            } else {
+              angle = Math.PI + 1.15;
+              hgx = x + T - 3.5;
+              hgy = y + T - 2;
+            }
+          } else {
+            angle = Math.PI / 2 - 1.15;
+            hgx = x + 2;
+            hgy = y + 3.5;
+          }
+          drawDoorLeaf(ctx, hgx, hgy, angle, T - 8, 5, 16);
         } else {
           ctx.fillStyle = '#4a3626';
           ctx.fillRect(x, y - H, T, T + H);
