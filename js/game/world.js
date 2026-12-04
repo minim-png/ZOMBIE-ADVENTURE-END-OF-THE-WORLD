@@ -160,6 +160,12 @@ function drawFloorTile(ctx, f, tx, ty, kind) {
       ctx.fillStyle = 'rgba(0,0,0,0.06)';
       ctx.fillRect(x, y + 16, T, 8);
     }
+    if (h2 > 0.9) {
+      ctx.fillStyle = 'rgba(40,24,12,0.45)';
+      ctx.beginPath();
+      ctx.arc(x + 8 + h1 * 16, y + 8 + h1 * 14, 1.6, 0, TAU);
+      ctx.fill();
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.03)';
     ctx.fillRect(x, y, T, 2);
   } else if (kind === FLOOR.TILE) {
@@ -179,15 +185,28 @@ function drawFloorTile(ctx, f, tx, ty, kind) {
       ctx.ellipse(x + h2 * T, y + h1 * T, 9, 5, 0, 0, TAU);
       ctx.fill();
     }
-    ctx.fillStyle = 'rgba(30,50,20,0.5)';
-    if (h1 > 0.7) {
-      ctx.fillRect(x + 5 + Math.floor(h2 * 20), y + 8, 1, 3);
-      ctx.fillRect(x + 9 + Math.floor(h2 * 16), y + 18, 1, 3);
+    if (h1 > 0.45) {
+      const gx = x + 4 + Math.floor(h2 * 20), gy = y + 5 + Math.floor(h1 * 16);
+      ctx.fillStyle = 'rgba(28,48,20,0.55)';
+      ctx.fillRect(gx, gy, 1, 4);
+      ctx.fillRect(gx + 3, gy + 2, 1, 3);
+      ctx.fillRect(gx - 2, gy + 3, 1, 2);
+      ctx.fillStyle = 'rgba(120,160,90,0.35)';
+      ctx.fillRect(gx + 1, gy + 1, 1, 3);
+    }
+    if (h1 > 0.86) {
+      ctx.fillStyle = h2 > 0.5 ? '#c9c45a' : '#c46a5a';
+      ctx.fillRect(x + 6 + Math.floor(h2 * 18), y + 6 + Math.floor(h1 * 8), 2, 2);
     }
   } else if (kind === FLOOR.PATH) {
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    for (let i = 0; i < 6; i++) {
-      ctx.fillRect(x + hash2(tx * 3 + i, ty) * 30, y + hash2(tx, ty * 5 + i) * 30, 2, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    ctx.fillRect(x, y, T, 1);
+    ctx.fillRect(x, y, 1, T);
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillRect(x + 2, y + 2, T - 6, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.10)';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(x + hash2(tx * 3 + i, ty) * 28, y + hash2(tx, ty * 5 + i) * 28, 3, 2);
     }
   } else if (kind === FLOOR.STEP) {
     ctx.fillStyle = 'rgba(0,0,0,0.15)';
@@ -262,36 +281,51 @@ export function drawFloors(ctx, world, f, view) {
 }
 
 function drawBox(ctx, x, y, pw, ph, h3, cap, face, detail) {
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(x + 2, y + 2, pw, ph);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fillRect(x + 3, y + 3, pw, ph);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  ctx.fillRect(x + 4, y + ph + 1, pw - 2, 2);
   ctx.fillStyle = face;
   ctx.fillRect(x, y + ph - h3, pw, h3);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillRect(x + pw - 3, y + ph - h3, 3, h3);
   ctx.fillStyle = cap;
   ctx.fillRect(x, y - h3, pw, ph);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillStyle = 'rgba(255,255,255,0.14)';
   ctx.fillRect(x, y - h3, pw, 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  ctx.fillRect(x, y - h3, 2, ph);
+  ctx.fillStyle = 'rgba(0,0,0,0.13)';
   ctx.fillRect(x, y - h3 + ph - 3, pw, 3);
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
   ctx.fillRect(x, y + ph - 3, pw, 3);
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(x, y + ph - h3, pw, 1.5);
   if (detail) detail(ctx, x, y, pw, ph, h3);
 }
 
 const PROP_DRAW = {
   sofa: (c, x, y, w, h, h3) => {
-    c.fillStyle = 'rgba(0,0,0,0.15)';
-    for (let i = 1; i < w / 16; i++) c.fillRect(x + i * 16, y - h3 + 3, 1, h - 6);
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    c.fillRect(x + 5, y - h3 + 4, w - 10, h - 8);
     c.fillStyle = '#5a3d30';
-    c.fillRect(x, y - h3, 4, h);
-    c.fillRect(x + w - 4, y - h3, 4, h);
+    c.fillRect(x, y - h3, 5, h);
+    c.fillRect(x + w - 5, y - h3, 5, h);
+    c.fillStyle = '#6d4a3a';
+    c.fillRect(x + 5, y - h3 + 2, w - 10, 6);
+    c.fillStyle = 'rgba(255,255,255,0.07)';
+    c.fillRect(x + 7, y - h3 + 3, w - 14, 2);
+    c.fillStyle = 'rgba(0,0,0,0.18)';
+    c.fillRect(x + w / 2 - 1, y - h3 + 8, 2, h - 12);
   },
   tvstand: (c, x, y, w, h, h3) => {
-    c.fillStyle = '#1c1e22';
-    c.fillRect(x + w * 0.2, y - h3 - 8, w * 0.6, 6);
-    c.fillStyle = '#3a4a5a';
-    c.fillRect(x + w * 0.2 + 1, y - h3 - 7, w * 0.6 - 2, 4);
+    c.fillStyle = '#26282e';
+    c.fillRect(x + 2, y - h3 + 2, w - 4, h - 4);
+    c.fillStyle = '#1a1c20';
+    c.fillRect(x + w * 0.15, y - h3 - 9, w * 0.7, 8);
+    c.fillStyle = '#2e3f52';
+    c.fillRect(x + w * 0.15 + 1, y - h3 - 8, w * 0.7 - 2, 5);
+    c.fillStyle = 'rgba(140,190,230,0.25)';
+    c.fillRect(x + w * 0.15 + 2, y - h3 - 7, w * 0.7 - 4, 2);
   },
   rug: (c, x, y, w, h, h3, color) => {
     const base = color || '#7a4030';
@@ -305,29 +339,40 @@ const PROP_DRAW = {
     c.fillRect(x + 9, y + 9, w - 18, h - 18);
   },
   bed: (c, x, y, w, h, h3) => {
+    c.fillStyle = '#4a3626';
+    c.fillRect(x, y - h3, w, h);
     c.fillStyle = '#e4ddcc';
     c.fillRect(x + 2, y - h3 + 2, w - 4, h - 4);
     c.fillStyle = '#5a7a9a';
-    c.fillRect(x + 2, y - h3 + h * 0.4, w - 4, h * 0.6 - 2);
+    c.fillRect(x + 2, y - h3 + h * 0.42, w - 4, h * 0.58 - 2);
+    c.fillStyle = 'rgba(255,255,255,0.12)';
+    c.fillRect(x + 2, y - h3 + h * 0.42, w - 4, 2);
     c.fillStyle = '#f2ede0';
-    c.fillRect(x + 4, y - h3 + 3, w - 8, h * 0.25);
+    c.fillRect(x + 4, y - h3 + 3, w - 8, h * 0.22);
+    c.fillStyle = 'rgba(0,0,0,0.08)';
+    c.fillRect(x + 4, y - h3 + 3 + h * 0.22, w - 8, 1.5);
   },
   nightstand: (c, x, y, w, h, h3) => {
     c.fillStyle = '#3a2c1e';
     c.fillRect(x + 2, y - h3 + h3 * 0.5, w - 4, 2);
   },
   wardrobe: (c, x, y, w, h, h3) => {
-    c.fillStyle = 'rgba(0,0,0,0.3)';
-    c.fillRect(x + w / 2 - 1, y - h3, 2, h);
+    c.fillStyle = 'rgba(0,0,0,0.28)';
+    c.fillRect(x + w / 2 - 1, y - h3 + 2, 2, h - 4);
     c.fillStyle = '#c9b458';
     c.fillRect(x + w / 2 - 4, y - h3 + h / 2 - 1, 2, 2);
     c.fillRect(x + w / 2 + 2, y - h3 + h / 2 - 1, 2, 2);
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x + 2, y - h3 + 2, w - 4, 2);
   },
   fridge: (c, x, y, w, h, h3) => {
-    c.fillStyle = 'rgba(0,0,0,0.2)';
-    c.fillRect(x + 2, y - h3 + 6, w - 4, 1.5);
+    c.fillStyle = 'rgba(0,0,0,0.18)';
+    c.fillRect(x + 2, y - h3 + h * 0.35, w - 4, 1.5);
     c.fillStyle = '#8a8f94';
-    c.fillRect(x + w - 5, y - h3 + 8, 2, 6);
+    c.fillRect(x + w - 5, y - h3 + 5, 2, 5);
+    c.fillRect(x + w - 5, y - h3 + h * 0.35 + 4, 2, 7);
+    c.fillStyle = 'rgba(255,255,255,0.15)';
+    c.fillRect(x + 2, y - h3 + 2, w - 4, 2);
   },
   counter: (c, x, y, w, h, h3) => {
     c.fillStyle = 'rgba(0,0,0,0.15)';
@@ -343,59 +388,106 @@ const PROP_DRAW = {
   },
   stove: (c, x, y, w, h, h3) => {
     c.fillStyle = '#2a2c30';
-    [[0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]].forEach(([fx, fy]) => {
+    [[0.3, 0.28], [0.7, 0.28], [0.3, 0.62], [0.7, 0.62]].forEach(([fx, fy]) => {
       c.beginPath();
       c.arc(x + w * fx, y - h3 + h * fy, 3, 0, TAU);
       c.fill();
     });
+    c.fillStyle = 'rgba(255,255,255,0.18)';
+    c.fillRect(x + 3, y - h3 + h - 5, w - 6, 1.5);
   },
   table: (c, x, y, w, h, h3) => {
-    c.fillStyle = 'rgba(255,255,255,0.08)';
-    c.fillRect(x + 3, y - h3 + 3, w - 6, h - 6);
+    c.fillStyle = 'rgba(0,0,0,0.10)';
+    c.fillRect(x + 2, y - h3 + 2, w - 4, h - 4);
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(x + 3, y - h3 + 3, w - 6, 1.5);
+    c.fillStyle = 'rgba(60,40,24,0.35)';
+    c.fillRect(x + 4, y - h3 + h / 2, w - 8, 1);
   },
   chair: (c, x, y, w, h, h3) => {
     c.fillStyle = '#4a3a28';
     c.fillRect(x + 1, y - h3, w - 2, 2);
   },
   bookshelf: (c, x, y, w, h, h3) => {
-    const colors = ['#8a3a2e', '#3f6d8a', '#4f7a3d', '#8a7a2e', '#6a4a8a'];
-    for (let i = 0; i < w - 6; i += 3) {
-      c.fillStyle = colors[(i / 3 | 0) % colors.length];
-      c.fillRect(x + 3 + i, y - h3 + 2, 2, h - 4);
+    c.fillStyle = '#3a2c1e';
+    c.fillRect(x, y - h3, w, h);
+    const colors = ['#8a3a2e', '#3f6d8a', '#4f7a3d', '#8a7a2e', '#6a4a8a', '#a05a3a'];
+    const rows = Math.max(2, Math.floor(h / 12));
+    const rh = (h - 5) / rows;
+    for (let r = 0; r < rows; r++) {
+      const ry = y - h3 + 3 + r * rh;
+      let bx = x + 3;
+      while (bx < x + w - 5) {
+        const bw = 2 + ((bx * 7 + r * 3) % 3);
+        c.fillStyle = colors[(((bx + r * 5) / 3) | 0) % colors.length];
+        c.fillRect(bx, ry, bw, rh - 2);
+        bx += bw + 1;
+      }
+      c.fillStyle = 'rgba(0,0,0,0.25)';
+      c.fillRect(x + 2, ry + rh - 1, w - 4, 1);
     }
   },
   toilet: (c, x, y, w, h, h3) => {
     c.fillStyle = '#f2f0ea';
+    c.fillRect(x + w * 0.2, y - h3 + 2, w * 0.6, 4);
     c.beginPath();
-    c.ellipse(x + w / 2, y - h3 + h * 0.65, w * 0.32, h * 0.28, 0, 0, TAU);
+    c.ellipse(x + w / 2, y - h3 + h * 0.62, w * 0.32, h * 0.26, 0, 0, TAU);
+    c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.12)';
+    c.beginPath();
+    c.ellipse(x + w / 2, y - h3 + h * 0.62, w * 0.2, h * 0.15, 0, 0, TAU);
     c.fill();
   },
   bathtub: (c, x, y, w, h, h3) => {
+    c.fillStyle = '#e8ecee';
+    c.fillRect(x + 1, y - h3 + 1, w - 2, h - 2);
     c.fillStyle = '#9fc4d0';
     c.fillRect(x + 3, y - h3 + 3, w - 6, h - 6);
+    c.fillStyle = 'rgba(255,255,255,0.25)';
+    c.fillRect(x + 5, y - h3 + 5, w * 0.3, 2);
+    c.fillStyle = '#8a8f94';
+    c.fillRect(x + w - 7, y - h3 + 2, 2, 4);
   },
   plant: (c, x, y, w, h, h3) => {
     c.fillStyle = '#8a3a2e';
-    c.fillRect(x + w / 2 - 3, y - h3 + h - 6, 6, 6);
+    c.fillRect(x + w / 2 - 4, y - h3 + h - 7, 8, 7);
+    c.fillStyle = '#a04a3a';
+    c.fillRect(x + w / 2 - 4, y - h3 + h - 7, 8, 2);
+    c.fillStyle = '#2d5426';
+    c.beginPath();
+    c.arc(x + w / 2, y - h3 + h / 2, 6.5, 0, TAU);
+    c.fill();
     c.fillStyle = '#3d6b33';
     c.beginPath();
-    c.arc(x + w / 2, y - h3 + h / 2, 6, 0, TAU);
+    c.arc(x + w / 2 - 2.5, y - h3 + h / 2 - 2.5, 4, 0, TAU);
     c.fill();
     c.fillStyle = '#4f8a42';
     c.beginPath();
-    c.arc(x + w / 2 - 2, y - h3 + h / 2 - 2, 3.5, 0, TAU);
+    c.arc(x + w / 2 + 2, y - h3 + h / 2 - 1, 3, 0, TAU);
     c.fill();
   },
   tree: (c, x, y, w, h) => {
+    c.fillStyle = 'rgba(0,0,0,0.18)';
+    c.beginPath();
+    c.ellipse(x + w / 2 + 3, y + h / 2 + 2, w * 0.55, h * 0.3, 0, 0, TAU);
+    c.fill();
     c.fillStyle = '#4a3320';
-    c.fillRect(x + w / 2 - 2.5, y + h / 2 - 2.5, 5, 5);
+    c.fillRect(x + w / 2 - 2.5, y + h / 2 - 3, 5, 7);
+    c.fillStyle = '#22381d';
+    c.beginPath();
+    c.arc(x + w / 2 + 2, y + h / 2 - 2, w * 0.48, 0, TAU);
+    c.fill();
     c.fillStyle = '#2d4a26';
     c.beginPath();
-    c.arc(x + w / 2, y + h / 2 - 4, w / 2, 0, TAU);
+    c.arc(x + w / 2 - 2, y + h / 2 - 5, w * 0.45, 0, TAU);
     c.fill();
     c.fillStyle = '#3d6330';
     c.beginPath();
-    c.arc(x + w / 2 - 3, y + h / 2 - 7, w / 3, 0, TAU);
+    c.arc(x + w / 2 - 4, y + h / 2 - 8, w * 0.3, 0, TAU);
+    c.fill();
+    c.fillStyle = '#4f7a3c';
+    c.beginPath();
+    c.arc(x + w / 2 - 5, y + h / 2 - 10, w * 0.18, 0, TAU);
     c.fill();
   },
   fence: (c, x, y, w, h, h3) => {
@@ -616,22 +708,30 @@ function drawWallTile(ctx, x, y, w, h, H, f, tx, ty) {
   const h1 = hash2(tx, ty);
   ctx.fillStyle = capC;
   ctx.fillRect(x, y - H, w, h);
-  ctx.fillStyle = 'rgba(0,0,0,0.06)';
-  for (let yy = 4; yy < h; yy += 6) ctx.fillRect(x, y - H + yy, w, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let yy = 5; yy < h; yy += 7) ctx.fillRect(x, y - H + yy, w, 1);
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.fillRect(x, y - 2, w, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.09)';
+  ctx.fillRect(x, y - 4, w, 2);
   if (h1 > 0.5) {
     ctx.fillStyle = 'rgba(255,255,255,0.045)';
     ctx.fillRect(x, y - H, w, h / 2);
   }
   ctx.fillStyle = faceC;
   ctx.fillRect(x, y + h - H, w, H);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(x, y - H, w, 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.09)';
-  ctx.fillRect(x, y + h - H, w, 3);
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(x, y + h - 5, w, 5);
+  ctx.fillStyle = 'rgba(0,0,0,0.11)';
+  for (let yy = 4; yy < H - 3; yy += 5) ctx.fillRect(x, y + h - H + yy, w, 1.5);
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fillRect(x, y + h - H, w, 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.30)';
+  ctx.fillRect(x, y + h - 4, w, 4);
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(x, y + h - H, w, 1.5);
+  ctx.fillStyle = 'rgba(0,0,0,0.10)';
+  ctx.fillRect(x, y + h - H, 2, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(x + w - 2, y + h - H, 2, H);
   ctx.fillStyle = 'rgba(0,0,0,0.07)';
   if (h1 > 0.5) ctx.fillRect(x, y - H, w / 2, h);
 }
